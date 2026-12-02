@@ -183,13 +183,9 @@ def build():
     s = prs.slides.add_slide(blank)
     paint_bg(s)
     rect(s, Inches(0), Inches(0), Inches(0.18), Inches(7.5), fill=BLUE)
-    rect(s, Inches(8.9), Inches(0), Inches(4.433), Inches(7.5), fill=PANEL)
-    add_text(s, Inches(0.85), Inches(1.6), Inches(7.5), Inches(0.35), "MICRO:BIT 專題 · VIDEO 五段結構", size=14, bold=True, color=BLUE)
-    add_text(s, Inches(0.85), Inches(2.15), Inches(7.6), Inches(1.3), "小巴剩餘座位監測", size=42, bold=True, color=BLACK, font="Georgia")
-    add_text(s, Inches(0.85), Inches(3.7), Inches(7.3), Inches(1.2), "情景交代 → 實物解釋 → 視覺輔助\n編碼解釋 → 實物演示", size=18, color=BODY)
-    add_text(s, Inches(9.25), Inches(2.4), Inches(3.8), Inches(0.35), "剩餘座位", size=14, bold=True, color=DIM)
-    add_text(s, Inches(9.25), Inches(2.9), Inches(3.8), Inches(1.0), "08", size=72, bold=True, color=BLUE_DEEP, font="Consolas")
-    add_text(s, Inches(9.25), Inches(4.3), Inches(3.8), Inches(1.3), "最大 8 座\n閾值 500\nP0 / P1", size=16, color=BODY)
+    add_text(s, Inches(0.85), Inches(2.2), Inches(11.5), Inches(0.35), "MICRO:BIT 專題 · VIDEO 五段結構", size=14, bold=True, color=BLUE)
+    add_text(s, Inches(0.85), Inches(2.75), Inches(11.5), Inches(1.3), "小巴剩餘座位監測", size=44, bold=True, color=BLACK, font="Georgia")
+    add_text(s, Inches(0.85), Inches(4.3), Inches(11.0), Inches(1.2), "情景交代 → 實物解釋 → 視覺輔助\n編碼解釋 → 實物演示", size=18, color=BODY)
     footer(s, 1)
 
     # ========== 2 目录：严格五段 ==========
