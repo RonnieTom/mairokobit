@@ -134,7 +134,10 @@ def add_table(slide, data, left, top, width, height, col_widths=None):
 
 
 def fit_picture(slide, path, left, top, max_w, max_h):
-    """等比缩放图片，完整放入右图区域，不裁切。"""
+    """等比缩放图片，完整放入右图区域，不裁切。
+
+    注意：python-pptx 的 Length 做加减除法会出错，统一用 float inches 计算。
+    """
     from PIL import Image
 
     path = Path(path)
@@ -142,17 +145,29 @@ def fit_picture(slide, path, left, top, max_w, max_h):
         return None
     with Image.open(path) as im:
         iw, ih = im.size
-    aspect = iw / ih
-    box_w, box_h = float(max_w), float(max_h)
+    aspect = iw / float(ih)
+
+    box_left = float(left.inches)
+    box_top = float(top.inches)
+    box_w = float(max_w.inches)
+    box_h = float(max_h.inches)
+
     if aspect >= (box_w / box_h):
-        w = max_w
-        h = Inches(box_w / aspect)
+        w = box_w
+        h = box_w / aspect
     else:
-        h = max_h
-        w = Inches(box_h * aspect)
-    x = left + (max_w - w) / 2
-    y = top + (max_h - h) / 2
-    return slide.shapes.add_picture(str(path), x, y, width=w, height=h)
+        h = box_h
+        w = box_h * aspect
+
+    x = box_left + (box_w - w) / 2.0
+    y = box_top + (box_h - h) / 2.0
+    return slide.shapes.add_picture(
+        str(path),
+        Inches(x),
+        Inches(y),
+        width=Inches(w),
+        height=Inches(h),
+    )
 
 
 def left_right(slide, page, section, title, left_items, image_path, *, lead=None, as_numbered=False):
