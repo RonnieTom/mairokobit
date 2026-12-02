@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>SeatBoard｜小巴剩餘座位監測</title>
+  <meta name="description" content="以 micro:bit 與壓力傳感器實作小巴剩餘座位監測原型：邊沿檢測、按鈕調試、即時顯示。" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=IBM+Plex+Mono:wght@500;600&family=Manrope:wght@400;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <a class="skip" href="#scenario">跳至內容</a>
+
+  <header class="topbar">
+    <div class="shell topbar-inner">
+      <a class="brand-mark" href="#top">
+        <span class="dot" aria-hidden="true"></span>
+        SeatBoard
+      </a>
+      <nav class="nav" aria-label="主要導覽">
+        <a href="#scenario">情境</a>
+        <a href="#solution">方案</a>
+        <a href="#init">初始化</a>
+        <a href="#buttons">按鈕調試</a>
+        <a href="#loop">主循環</a>
+        <a href="#hardware">實物</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <div class="hero-bg" aria-hidden="true"></div>
+      <div class="hero-road" aria-hidden="true"></div>
+      <div class="shell hero-content">
+        <h1 class="hero-brand">SeatBoard<span>小巴剩餘座位</span></h1>
+        <p class="hero-lead">
+          用 micro:bit 與壓力傳感器，讓司機與候車乘客一眼看清還有多少空位——
+          不再盲猜、不再徒勞等待。
+        </p>
+        <div class="cta-row">
+          <a class="btn btn-primary" href="#scenario">開始了解情境</a>
+          <a class="btn btn-ghost" href="#loop">看主循環怎麼判斷</a>
+        </div>
+
+        <div class="board">
+          <div class="led-panel" aria-live="polite">
+            <div class="led-label">剩餘座位 Remaining</div>
+            <div class="led-number" id="seatCounter">08</div>
+            <div class="led-sub">原型示範：最大 8 座 · 壓力閾值 500</div>
+          </div>
+          <div class="meta-stack">
+            <div class="meta-chip">
+              <strong>場景</strong>
+              小巴與車站 · 司機與乘客
+            </div>
+            <div class="meta-chip">
+              <strong>核心技術</strong>
+              邊沿檢測 · 模擬量讀取 · 按鈕調試
+            </div>
+            <div class="meta-chip">
+              <strong>硬體</strong>
+              P0 壓力傳感器 · P1 指示燈 · 點陣顯示
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="scenario">
+      <div class="shell">
+        <div class="section-kicker">01 · 情境背景</div>
+        <h2 class="section-title reveal">為什麼需要剩餘座位顯示？</h2>
+        <p class="section-lead reveal">
+          小巴載客有嚴格限制。司機要估空位、乘客要猜下一班是否還有位子——
+          浪費時間，也容易錯過可轉乘的交通工具。
+        </p>
+        <div class="story-grid reveal">
+          <article class="story-item">
+            <h3>地點</h3>
+            <p>小巴車廂與車站候車處。乘客在車門側需要即時資訊，司機在駕駛位需要一眼可讀的狀態。</p>
+          </article>
+          <article class="story-item">
+            <h3>人物</h3>
+            <p>司機需要專心駕駛，不便反覆點算；候車乘客需要快速決定要不要轉乘其他路線。</p>
+          </article>
+          <article class="story-item">
+            <h3>痛點</h3>
+            <p>盲目猜測剩餘座位、手動點算耗時、滿載才發現——導致不必要的等待與轉乘延誤。</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="solution">
+      <div class="shell split">
+        <div>
+          <div class="section-kicker">02 · 解難方案</div>
+          <h2 class="section-title reveal">每個座位感知壓力，車門與司機側同步顯示</h2>
+          <p class="section-lead reveal">
+            正式構想：座位下方安裝壓力傳感器；有人坐下即剩餘座位 −1，
+            離開並確認穩定後再 +1。車門與司機側各有人數顯示屏。
+          </p>
+          <ol class="solution-list reveal">
+            <li>
+              <span class="n">01</span>
+              <div>
+                <strong>座位壓力感知</strong>
+                <p>每個座位對應一個傳感器（正式版可編號 1–18，對應香港小巴常見客位數）。</p>
+              </div>
+            </li>
+            <li>
+              <span class="n">02</span>
+              <div>
+                <strong>防誤判延遲</strong>
+                <p>人員離開後，需確認壓力一段時間無再變化（構想約 6 秒），才把座位加回，避免短暫起身被誤判。</p>
+              </div>
+            </li>
+            <li>
+              <span class="n">03</span>
+              <div>
+                <strong>雙端顯示</strong>
+                <p>車門側顯示剩餘座位；司機側再加座位圖示面板——白色空位、紅色有人。</p>
+              </div>
+            </li>
+            <li>
+              <span class="n">04</span>
+              <div>
+                <strong>課堂原型</strong>
+                <p>因環境限制，本專題以 micro:bit + 單一壓力輸入 + 按鈕模擬，完整示範核心邏輯。</p>
+              </div>
+            </li>
+          </ol>
+        </div>
+        <aside class="reveal">
+          <div class="led-panel">
+            <div class="led-label">正式版構想 · 司機側狀態板</div>
+            <div style="display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin:12px 0 8px;">
+              <span style="aspect-ratio:1;border-radius:6px;background:#ff6b6b;"></span>
+              <span style="aspect-ratio:1;border-radius:6px;background:#f3e7d3;"></span>
+              <span style="aspect-ratio:1;border-radius:6px;background:#ff6b6b;"></span>
+              <span style="aspect-ratio:1;border-radius:6px;background:#f3e7d3;"></span>
+              <span style="aspect-ratio:1;border-radius:6px;background:#f3e7d3;"></span>
+              <span style="aspect-ratio:1;border-radius:6px;background:#ff6b6b;"></span>
+              <span style="aspect-ratio:1;border-radius:6px;background:#f3e7d3;"></span>
+              <span style="aspect-ratio:1;border-radius:6px;background:#f3e7d3;"></span>
+              <span style="aspect-ratio:1;border-radius:6px;background:#ff6b6b;"></span>
+              <span style="aspect-ratio:1;border-radius:6px;background:#f3e7d3;"></span>
+              <span style="aspect-ratio:1;border-radius:6px;background:#f3e7d3;"></span>
+              <span style="aspect-ratio:1;border-radius:6px;background:#f3e7d3;"></span>
+            </div>
+            <div class="led-sub">紅 = 有人 · 淺色 = 空位 · 同步更新剩餘人數</div>
+          </div>
+          <p class="note">
+            以下三個程式段落對應 MakeCode 積木：初始化 → 按鈕手動調試 → forever 主循環邊沿檢測。
+          </p>
+        </aside>
+      </div>
+    </section>
+
+    <section id="init">
+      <div class="shell split">
+        <div>
+          <div class="section-kicker">03 · 程式｜初始化</div>
+          <h2 class="section-title reveal">開機先把預設值設好</h2>
+          <p class="section-lead reveal">
+            上電後先看到數字 8，代表系統就緒、座位全空。
+            壓力讀數超過 500 才算有人；現場太靈敏或太遲鈍時，就調這個閾值。
+          </p>
+          <div class="table-wrap reveal">
+            <table>
+              <thead>
+                <tr><th>設置</th><th>含義</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>現在有人 = false</td><td>開機預設當作「沒人坐著」</td></tr>
+                <tr><td>最大座位數 = 8</td><td>本原型管理的座位總數</td></tr>
+                <tr><td>剩餘座位 = 最大座位數</td><td>開機時全部空閒，顯示滿座可用</td></tr>
+                <tr><td>壓力閾值 = 500</td><td>P0 讀數 &gt; 500 才判定有人（0–1023）</td></tr>
+                <tr><td>顯示剩餘座位</td><td>點陣先亮出初始數字，確認啟動成功</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <figure class="shot reveal">
+          <img src="./assets/code-init-hq.png" alt="MakeCode 初始化積木：設定現在有人、最大座位數、剩餘座位與壓力閾值" />
+          <figcaption>當啟動時：設定變數預設值，並顯示初始剩餘座位。</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section id="buttons">
+      <div class="shell split">
+        <div>
+          <div class="section-kicker">04 · 程式｜按鈕調試</div>
+          <h2 class="section-title reveal">沒有反覆實坐時，用按鍵代替傳感器</h2>
+          <p class="section-lead reveal">
+            演示時若不好反覆坐上去：A 模擬坐下、B 模擬離開，點陣立刻更新剩餘座位。
+            想重來就同時按 A+B，系統恢復滿座並清空狀態。
+          </p>
+          <div class="table-wrap reveal">
+            <table>
+              <thead>
+                <tr><th>按鈕</th><th>作用</th><th>保護條件</th></tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>A</td>
+                  <td>模擬有人坐下：座位 −1，播坐下音</td>
+                  <td>僅當剩餘座位 &gt; 0，避免變成負數</td>
+                </tr>
+                <tr>
+                  <td>B</td>
+                  <td>模擬有人離開：座位 +1，播離開音</td>
+                  <td>僅當剩餘座位 &lt; 最大值，避免超過上限</td>
+                </tr>
+                <tr>
+                  <td>A+B</td>
+                  <td>重置：滿座、清空「上次有人」、顯示圖案與數字</td>
+                  <td>方便重新開始演示</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <figure class="shot reveal">
+          <img src="./assets/code-buttons-hq.png" alt="MakeCode 按鈕 A、B、A+B 事件積木截圖" />
+          <figcaption>手動調試區：用按鈕代替暫時無法反覆實坐的壓力測試。</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section id="loop">
+      <div class="shell split">
+        <div>
+          <div class="section-kicker">05 · 程式｜主循環</div>
+          <h2 class="section-title reveal">只抓「剛坐下 / 剛離開」這兩個瞬間</h2>
+          <p class="section-lead reveal">
+            主循環不關心「一直有沒有人」，只關心狀態剛發生變化。
+            用「現在有人」與「上次有人」做邊沿檢測，避免人一直坐著就一直扣座位。
+          </p>
+          <div class="steps reveal">
+            <div class="step"><span class="idx">1</span><p><strong>讀 P0 壓力</strong>：與閾值比較，得到「現在有人」。</p></div>
+            <div class="step"><span class="idx">2</span><p><strong>上升沿</strong>：現在有人 + 上次沒人 → 剛坐下，座位 −1，播提示音。</p></div>
+            <div class="step"><span class="idx">3</span><p><strong>下降沿</strong>：現在沒人 + 上次有人 → 剛離開，座位 +1，播提示音。</p></div>
+            <div class="step"><span class="idx">4</span><p><strong>記住狀態</strong>：把「現在」存成「上次」，下一輪繼續比。</p></div>
+            <div class="step"><span class="idx">5</span><p><strong>P1 指示燈</strong>：有人亮、無人滅。</p></div>
+            <div class="step"><span class="idx">6</span><p><strong>暫停 200ms</strong>：降低取樣頻率，減少誤觸發。</p></div>
+          </div>
+          <p class="note reveal">
+            使用到的編程技術：無限循環（forever）、條件判斷（if）、布林狀態比較、模擬量讀取、數位輸出。
+          </p>
+        </div>
+        <figure class="shot reveal">
+          <img src="./assets/code-loop-hq.png" alt="MakeCode forever 主循環邊沿檢測積木截圖" />
+          <figcaption>重複無限次：讀傳感器 → 邊沿判斷 → 更新座位與指示燈。</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section id="hardware">
+      <div class="shell">
+        <div class="section-kicker">06 · 實物與演示</div>
+        <h2 class="section-title reveal">課堂原型硬體接線</h2>
+        <p class="section-lead reveal">
+          視頻可依序展示：情境交代 → 概念實物解釋 → 編碼說明 → 實物演示。
+          本頁提供演示時可對照的硬體重點。
+        </p>
+        <div class="hardware reveal">
+          <div class="hw">
+            <strong>micro:bit</strong>
+            <span>主控、點陣顯示剩餘座位、蜂鳴提示</span>
+          </div>
+          <div class="hw">
+            <strong>P0</strong>
+            <span>壓力傳感器類比輸入（0–1023）</span>
+          </div>
+          <div class="hw">
+            <strong>P1</strong>
+            <span>佔用指示燈：有人高電平、無人低電平</span>
+          </div>
+          <div class="hw">
+            <strong>按鈕 A / B</strong>
+            <span>手動模擬坐下、離開與重置</span>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="shell">
+      <strong>SeatBoard</strong> · micro:bit 小巴剩餘座位監測原型展示頁
+      <br />本頁僅含專題內容與程式說明，不含評分規則。
+    </div>
+  </footer>
+
+  <script src="./app.js"></script>
+</body>
+</html>
