@@ -1,6 +1,9 @@
 #!/usr/bin/env python3
 """
-SeatBoard PPTX — 清晰结构，有图页统一「左文右图」，不含评分规则。
+SeatBoard PPTX
+顺序对齐作业视频五段：
+1 情景交代 → 2 实物解释 → 3 叠加视觉辅助 → 4 Micro:bit编码及解释 → 5 实物演示
+主色：白 / 浅蓝 / 少量黑；有图页左文右图；不含评分规则。
 """
 
 from pathlib import Path
@@ -14,29 +17,30 @@ from pptx.util import Inches, Pt
 ROOT = Path(__file__).resolve().parents[1]
 ASSETS = ROOT / "site" / "assets"
 OUT = ROOT / "ppt" / "SeatBoard_小巴剩餘座位監測.pptx"
+OUT_EN = ROOT / "ppt" / "SeatBoard.pptx"
 
 # 主色调：白 + 浅蓝 + 少量黑色
-INK = RGBColor(0xFF, 0xFF, 0xFF)       # 背景白
-PANEL = RGBColor(0xEE, 0xF6, 0xFC)     # 浅蓝面板
-PANEL2 = RGBColor(0xD7, 0xEB, 0xF8)    # 表格表头浅蓝
-SAND = RGBColor(0x14, 0x18, 0x1F)      # 主文字（少量黑）
-AMBER = RGBColor(0x3A, 0x8F, 0xD0)     # 强调浅蓝
-MINT = RGBColor(0x1F, 0x6F, 0xB2)      # 数字/强强调蓝
-FOG = RGBColor(0x3A, 0x45, 0x55)       # 正文灰黑
-DIM = RGBColor(0x6B, 0x7A, 0x8C)       # 次要说明
-LINE = RGBColor(0xB7, 0xD4, 0xEA)      # 浅蓝描边
+BG = RGBColor(0xFF, 0xFF, 0xFF)
+PANEL = RGBColor(0xEE, 0xF6, 0xFC)
+PANEL2 = RGBColor(0xD7, 0xEB, 0xF8)
+BLACK = RGBColor(0x14, 0x18, 0x1F)
+BLUE = RGBColor(0x3A, 0x8F, 0xD0)
+BLUE_DEEP = RGBColor(0x1F, 0x6F, 0xB2)
+BODY = RGBColor(0x3A, 0x45, 0x55)
+DIM = RGBColor(0x6B, 0x7A, 0x8C)
+LINE = RGBColor(0xB7, 0xD4, 0xEA)
 
 TOTAL = 16
 
 
-def set_run(run, size=18, bold=False, color=SAND, font="Calibri"):
+def set_run(run, size=18, bold=False, color=BLACK, font="Calibri"):
     run.font.size = Pt(size)
     run.font.bold = bold
     run.font.color.rgb = color
     run.font.name = font
 
 
-def add_text(slide, left, top, width, height, text, *, size=18, bold=False, color=SAND, font="Calibri", align=PP_ALIGN.LEFT):
+def add_text(slide, left, top, width, height, text, *, size=18, bold=False, color=BLACK, font="Calibri", align=PP_ALIGN.LEFT):
     box = slide.shapes.add_textbox(left, top, width, height)
     tf = box.text_frame
     tf.word_wrap = True
@@ -53,7 +57,7 @@ def add_text(slide, left, top, width, height, text, *, size=18, bold=False, colo
 def paint_bg(slide):
     fill = slide.background.fill
     fill.solid()
-    fill.fore_color.rgb = INK
+    fill.fore_color.rgb = BG
 
 
 def rect(slide, left, top, width, height, fill=PANEL, line=None):
@@ -69,19 +73,18 @@ def rect(slide, left, top, width, height, fill=PANEL, line=None):
 
 
 def accent(slide, left, top, width=Inches(0.45), height=Inches(0.07)):
-    return rect(slide, left, top, width, height, fill=AMBER)
+    return rect(slide, left, top, width, height, fill=BLUE)
 
 
 def header(slide, section, title):
-    """统一页眉：章节标签 + 大标题"""
     accent(slide, Inches(0.65), Inches(0.42))
-    add_text(slide, Inches(1.25), Inches(0.32), Inches(11), Inches(0.32), section, size=13, bold=True, color=AMBER)
-    add_text(slide, Inches(0.65), Inches(0.75), Inches(12.0), Inches(0.7), title, size=30, bold=True, color=SAND, font="Georgia")
+    add_text(slide, Inches(1.25), Inches(0.32), Inches(11), Inches(0.32), section, size=13, bold=True, color=BLUE)
+    add_text(slide, Inches(0.65), Inches(0.75), Inches(12.0), Inches(0.7), title, size=30, bold=True, color=BLACK, font="Georgia")
 
 
 def footer(slide, page):
     add_text(slide, Inches(0.65), Inches(7.08), Inches(6), Inches(0.28), f"{page} / {TOTAL}", size=11, color=DIM)
-    add_text(slide, Inches(8.5), Inches(7.08), Inches(4.2), Inches(0.28), "SeatBoard · 小巴剩餘座位監測", size=11, color=DIM, align=PP_ALIGN.RIGHT)
+    add_text(slide, Inches(7.5), Inches(7.08), Inches(5.2), Inches(0.28), "SeatBoard · 小巴剩餘座位監測", size=11, color=DIM, align=PP_ALIGN.RIGHT)
 
 
 def bullets(slide, left, top, width, height, items, *, size=16):
@@ -93,7 +96,7 @@ def bullets(slide, left, top, width, height, items, *, size=16):
         p.space_after = Pt(10)
         run = p.add_run()
         run.text = f"•  {item}"
-        set_run(run, size=size, color=FOG)
+        set_run(run, size=size, color=BODY)
     return box
 
 
@@ -106,7 +109,7 @@ def numbered(slide, left, top, width, height, items, *, size=15):
         p.space_after = Pt(12)
         run = p.add_run()
         run.text = f"{i + 1}.  {item}"
-        set_run(run, size=size, color=FOG)
+        set_run(run, size=size, color=BODY)
     return box
 
 
@@ -130,15 +133,11 @@ def add_table(slide, data, left, top, width, height, col_widths=None):
             cell.margin_bottom = Inches(0.06)
             for p in cell.text_frame.paragraphs:
                 for run in p.runs:
-                    set_run(run, size=13 if r else 12, bold=(r == 0 or c == 0), color=AMBER if r == 0 else SAND)
+                    set_run(run, size=13 if r else 12, bold=(r == 0 or c == 0), color=BLUE_DEEP if r == 0 else BLACK)
     return shape
 
 
 def fit_picture(slide, path, left, top, max_w, max_h):
-    """等比缩放图片，完整放入右图区域，不裁切。
-
-    注意：python-pptx 的 Length 做加减除法会出错，统一用 float inches 计算。
-    """
     from PIL import Image
 
     path = Path(path)
@@ -147,62 +146,30 @@ def fit_picture(slide, path, left, top, max_w, max_h):
     with Image.open(path) as im:
         iw, ih = im.size
     aspect = iw / float(ih)
-
-    box_left = float(left.inches)
-    box_top = float(top.inches)
-    box_w = float(max_w.inches)
-    box_h = float(max_h.inches)
-
+    box_left, box_top = float(left.inches), float(top.inches)
+    box_w, box_h = float(max_w.inches), float(max_h.inches)
     if aspect >= (box_w / box_h):
-        w = box_w
-        h = box_w / aspect
+        w, h = box_w, box_w / aspect
     else:
-        h = box_h
-        w = box_h * aspect
-
+        h, w = box_h, box_h * aspect
     x = box_left + (box_w - w) / 2.0
     y = box_top + (box_h - h) / 2.0
-    return slide.shapes.add_picture(
-        str(path),
-        Inches(x),
-        Inches(y),
-        width=Inches(w),
-        height=Inches(h),
-    )
+    return slide.shapes.add_picture(str(path), Inches(x), Inches(y), width=Inches(w), height=Inches(h))
 
 
 def left_right(slide, page, section, title, left_items, image_path, *, lead=None, as_numbered=False):
-    """有图页统一模板：左边文字，右边图片。"""
     paint_bg(slide)
     header(slide, section, title)
     if lead:
-        add_text(slide, Inches(0.65), Inches(1.55), Inches(6.0), Inches(0.7), lead, size=14, color=FOG)
-
+        add_text(slide, Inches(0.65), Inches(1.55), Inches(6.0), Inches(0.7), lead, size=14, color=BODY)
     content_top = Inches(2.35) if lead else Inches(1.7)
     content_height = Inches(4.4) if lead else Inches(5.0)
     if as_numbered:
         numbered(slide, Inches(0.65), content_top, Inches(6.0), content_height, left_items, size=15)
     else:
         bullets(slide, Inches(0.65), content_top, Inches(6.0), content_height, left_items, size=16)
-
-    # 右侧图片区
     rect(slide, Inches(6.95), Inches(1.55), Inches(5.75), Inches(5.2), fill=PANEL, line=LINE)
     fit_picture(slide, image_path, Inches(7.1), Inches(1.7), Inches(5.45), Inches(4.9))
-    footer(slide, page)
-
-
-def two_cards(slide, page, section, title, left_title, left_body, right_title, right_body, lead=None):
-    paint_bg(slide)
-    header(slide, section, title)
-    if lead:
-        add_text(slide, Inches(0.65), Inches(1.55), Inches(12), Inches(0.55), lead, size=14, color=FOG)
-    y = 2.3 if lead else 1.75
-    h = 4.3 if lead else 4.85
-    for x, t, b in ((0.65, left_title, left_body), (6.95, right_title, right_body)):
-        rect(slide, Inches(x), Inches(y), Inches(5.75), Inches(h), fill=PANEL, line=LINE)
-        accent(slide, Inches(x + 0.25), Inches(y + 0.3))
-        add_text(slide, Inches(x + 0.25), Inches(y + 0.5), Inches(5.2), Inches(0.45), t, size=18, bold=True, color=AMBER, font="Georgia")
-        add_text(slide, Inches(x + 0.25), Inches(y + 1.15), Inches(5.2), Inches(h - 1.4), b, size=15, color=FOG)
     footer(slide, page)
 
 
@@ -215,76 +182,70 @@ def build():
     # ========== 1 封面 ==========
     s = prs.slides.add_slide(blank)
     paint_bg(s)
-    rect(s, Inches(0), Inches(0), Inches(0.18), Inches(7.5), fill=AMBER)
+    rect(s, Inches(0), Inches(0), Inches(0.18), Inches(7.5), fill=BLUE)
     rect(s, Inches(8.9), Inches(0), Inches(4.433), Inches(7.5), fill=PANEL)
-    add_text(s, Inches(0.85), Inches(1.8), Inches(7.5), Inches(0.4), "MICRO:BIT 專題原型", size=14, bold=True, color=AMBER)
-    add_text(s, Inches(0.85), Inches(2.4), Inches(7.6), Inches(1.4), "小巴剩餘座位監測", size=44, bold=True, color=SAND, font="Georgia")
-    add_text(s, Inches(0.85), Inches(4.1), Inches(7.3), Inches(0.9), "壓力傳感器 + 邊沿檢測\n讓司機與乘客一眼看到剩餘空位", size=18, color=FOG)
-    add_text(s, Inches(9.25), Inches(2.5), Inches(3.8), Inches(0.35), "剩餘座位", size=14, bold=True, color=DIM)
-    add_text(s, Inches(9.25), Inches(3.0), Inches(3.8), Inches(1.0), "08", size=72, bold=True, color=MINT, font="Consolas")
-    add_text(s, Inches(9.25), Inches(4.4), Inches(3.8), Inches(1.2), "最大 8 座\n閾值 500\nP0 / P1", size=16, color=FOG)
+    add_text(s, Inches(0.85), Inches(1.6), Inches(7.5), Inches(0.35), "MICRO:BIT 專題 · VIDEO 五段結構", size=14, bold=True, color=BLUE)
+    add_text(s, Inches(0.85), Inches(2.15), Inches(7.6), Inches(1.3), "小巴剩餘座位監測", size=42, bold=True, color=BLACK, font="Georgia")
+    add_text(s, Inches(0.85), Inches(3.7), Inches(7.3), Inches(1.2), "情景交代 → 實物解釋 → 視覺輔助\n編碼解釋 → 實物演示", size=18, color=BODY)
+    add_text(s, Inches(9.25), Inches(2.4), Inches(3.8), Inches(0.35), "剩餘座位", size=14, bold=True, color=DIM)
+    add_text(s, Inches(9.25), Inches(2.9), Inches(3.8), Inches(1.0), "08", size=72, bold=True, color=BLUE_DEEP, font="Consolas")
+    add_text(s, Inches(9.25), Inches(4.3), Inches(3.8), Inches(1.3), "最大 8 座\n閾值 500\nP0 / P1", size=16, color=BODY)
     footer(s, 1)
 
-    # ========== 2 目录 ==========
+    # ========== 2 目录：严格五段 ==========
     s = prs.slides.add_slide(blank)
     paint_bg(s)
-    header(s, "目錄", "簡報分成四段")
-    parts = [
-        ("一", "情境", "小巴場景、人物與痛點", "03–04"),
-        ("二", "方案與硬體", "解難思路、正式版與課堂原型、接線", "05–08"),
-        ("三", "程式說明", "初始化、按鈕、主循環（左文右圖）", "09–13"),
-        ("四", "演示與結語", "操作步驟、技術回顧、總結", "14–16"),
+    header(s, "目錄", "按 Video 五段順序展開")
+    rows = [
+        ["順序", "段落", "本簡報頁碼", "要交代什麼"],
+        ["1", "情景交代", "03–05", "建議情景：小巴空位難點算"],
+        ["2", "實物解釋", "06–08", "Micro:bit 與傳感器概念實物"],
+        ["3", "疊加視覺輔助", "09–10", "字幕、Highlight 怎麼用"],
+        ["4", "Micro:bit 編碼及解釋", "11–14", "CAP 圖 + if / looping 技術"],
+        ["5", "利用實物演示", "15–16", "上電、坐下、離開、重置"],
     ]
-    x = 0.65
-    for num, title, desc, pages in parts:
-        rect(s, Inches(x), Inches(1.85), Inches(2.95), Inches(4.5), fill=PANEL, line=LINE)
-        add_text(s, Inches(x + 0.25), Inches(2.2), Inches(2.4), Inches(0.5), num, size=28, bold=True, color=AMBER, font="Georgia")
-        add_text(s, Inches(x + 0.25), Inches(2.9), Inches(2.4), Inches(0.5), title, size=20, bold=True, color=SAND)
-        add_text(s, Inches(x + 0.25), Inches(3.6), Inches(2.4), Inches(1.5), desc, size=14, color=FOG)
-        add_text(s, Inches(x + 0.25), Inches(5.5), Inches(2.4), Inches(0.4), pages, size=13, bold=True, color=DIM)
-        x += 3.15
+    add_table(s, rows, Inches(0.65), Inches(1.75), Inches(12.0), Inches(4.8), [Inches(1.1), Inches(3.2), Inches(2.2), Inches(5.5)])
     footer(s, 2)
 
-    # ========== 3 情境 ==========
+    # ========== 3-5 情景交代 ==========
     s = prs.slides.add_slide(blank)
     paint_bg(s)
-    header(s, "一｜情境", "地點與人物")
-    add_text(s, Inches(0.65), Inches(1.6), Inches(12), Inches(0.5), "場景：小巴車廂 + 車站候車處", size=16, color=FOG)
-    two_cols = [
-        (0.65, "司機", "需要專心駕駛\n不方便反覆回頭點算座位\n需要一眼可讀的剩餘座位數"),
-        (4.75, "候車乘客", "要決定上不上這班車\n滿載時會錯過轉乘時機\n需要車門側的即時資訊"),
-        (8.85, "共同需求", "同一套「剩餘座位」數字\n減少猜測與等待\n讓資訊在車內外同步"),
-    ]
-    for x, t, b in two_cols:
-        rect(s, Inches(x), Inches(2.3), Inches(3.85), Inches(4.1), fill=PANEL, line=LINE)
-        accent(s, Inches(x + 0.25), Inches(2.55))
-        add_text(s, Inches(x + 0.25), Inches(2.8), Inches(3.3), Inches(0.5), t, size=20, bold=True, color=AMBER, font="Georgia")
-        add_text(s, Inches(x + 0.25), Inches(3.5), Inches(3.3), Inches(2.6), b, size=15, color=FOG)
-    footer(s, 3)
-
-    # ========== 4 痛点 ==========
-    s = prs.slides.add_slide(blank)
-    paint_bg(s)
-    header(s, "一｜情境", "三個痛點")
-    pains = [
-        ("痛點 1", "盲猜空位", "司機與乘客只能憑感覺估計，容易出錯。"),
-        ("痛點 2", "手動點算慢", "開車前後來回數座位，耗時又分心。"),
-        ("痛點 3", "滿載才發現", "到車門才知道沒位，轉乘時機已過。"),
+    header(s, "1｜情景交代", "建議情景：小巴與車站")
+    add_text(s, Inches(0.65), Inches(1.55), Inches(12), Inches(0.5), "文字版情景交代（Video 也可用畫面表演同一故事）", size=15, color=BODY)
+    cards = [
+        ("地點", "小巴車廂\n車站／路邊候車處"),
+        ("人物", "司機\n候車乘客"),
+        ("目標", "一眼看到剩餘座位\n減少猜測與等待"),
     ]
     x = 0.65
-    for tag, title, body in pains:
-        rect(s, Inches(x), Inches(1.85), Inches(3.95), Inches(4.5), fill=PANEL, line=LINE)
-        add_text(s, Inches(x + 0.3), Inches(2.2), Inches(3.3), Inches(0.4), tag, size=14, bold=True, color=AMBER)
-        add_text(s, Inches(x + 0.3), Inches(2.8), Inches(3.3), Inches(0.6), title, size=24, bold=True, color=SAND, font="Georgia")
-        add_text(s, Inches(x + 0.3), Inches(3.8), Inches(3.3), Inches(2.0), body, size=16, color=FOG)
+    for t, b in cards:
+        rect(s, Inches(x), Inches(2.3), Inches(3.95), Inches(3.9), fill=PANEL, line=LINE)
+        accent(s, Inches(x + 0.25), Inches(2.55))
+        add_text(s, Inches(x + 0.25), Inches(2.85), Inches(3.4), Inches(0.5), t, size=20, bold=True, color=BLUE_DEEP, font="Georgia")
+        add_text(s, Inches(x + 0.25), Inches(3.6), Inches(3.4), Inches(2.2), b, size=16, color=BODY)
+        x += 4.15
+    footer(s, 3)
+
+    s = prs.slides.add_slide(blank)
+    paint_bg(s)
+    header(s, "1｜情景交代", "痛點：為什麼需要這個系統？")
+    pains = [
+        ("盲猜空位", "司機與乘客只能憑感覺估計，容易出錯。"),
+        ("手動點算慢", "開車前後數座位，耗時又分心。"),
+        ("滿載才發現", "到車門才知道沒位，轉乘時機已過。"),
+    ]
+    x = 0.65
+    for title, body in pains:
+        rect(s, Inches(x), Inches(1.85), Inches(3.95), Inches(4.4), fill=PANEL, line=LINE)
+        add_text(s, Inches(x + 0.3), Inches(2.3), Inches(3.3), Inches(0.7), title, size=22, bold=True, color=BLACK, font="Georgia")
+        add_text(s, Inches(x + 0.3), Inches(3.3), Inches(3.3), Inches(2.2), body, size=16, color=BODY)
         x += 4.15
     footer(s, 4)
 
-    # ========== 5 方案 ==========
     s = prs.slides.add_slide(blank)
     paint_bg(s)
-    header(s, "二｜方案", "怎麼解決？")
-    add_text(s, Inches(0.65), Inches(1.6), Inches(12), Inches(0.45), "把「有沒有人坐」變成可計算訊號，再顯示剩餘座位。", size=16, color=FOG)
+    header(s, "1｜情景交代", "建議解難方向")
+    add_text(s, Inches(0.65), Inches(1.55), Inches(12), Inches(0.5), "用座位壓力感知，把「有沒有人」變成剩餘座位數。", size=16, color=BODY)
     rows = [
         ["步驟", "做法"],
         ["1", "每個座椅下方安裝壓力傳感器"],
@@ -292,172 +253,158 @@ def build():
         ["3", "離開並確認穩定後 → 剩餘座位 +1"],
         ["4", "司機側、車門側同步顯示剩餘座位"],
     ]
-    add_table(s, rows, Inches(0.65), Inches(2.3), Inches(12.0), Inches(4.2), [Inches(1.4), Inches(10.6)])
+    add_table(s, rows, Inches(0.65), Inches(2.25), Inches(12.0), Inches(4.2), [Inches(1.4), Inches(10.6)])
     footer(s, 5)
 
-    # ========== 6 正式版 ==========
+    # ========== 6-8 实物解释 ==========
     s = prs.slides.add_slide(blank)
     paint_bg(s)
-    header(s, "二｜方案", "正式版構想")
-    add_text(s, Inches(0.65), Inches(1.55), Inches(12), Inches(0.45), "參考香港小巴常見客位（約 18 座，不含司機）。", size=15, color=FOG)
+    header(s, "2｜實物解釋", "課堂原型用到哪些實物？")
+    add_text(s, Inches(0.65), Inches(1.55), Inches(12), Inches(0.5), "Video 這段要拿出 Micro:bit 與傳感器，講清楚每樣東西負責什麼。", size=15, color=BODY)
+    rows = [
+        ["實物", "概念解釋"],
+        ["micro:bit", "主控：讀傳感器、算座位、顯示數字、播提示音"],
+        ["壓力傳感器", "裝在座位概念位置；壓力變大 = 可能有人坐下"],
+        ["P0 接線", "傳感器接到 P0，讀取 0–1023 的類比值"],
+        ["P1 指示燈", "有人時亮、無人時滅，表示當前占用"],
+        ["按鈕 A / B", "沒有反覆實坐時，用來手動模擬坐下與離開"],
+    ]
+    add_table(s, rows, Inches(0.65), Inches(2.2), Inches(12.0), Inches(4.5), [Inches(3.2), Inches(8.8)])
+    footer(s, 6)
+
+    s = prs.slides.add_slide(blank)
+    paint_bg(s)
+    header(s, "2｜實物解釋", "P0 壓力傳感器怎麼理解？")
+    rect(s, Inches(0.65), Inches(1.75), Inches(5.9), Inches(4.6), fill=PANEL, line=LINE)
+    accent(s, Inches(0.95), Inches(2.05))
+    add_text(s, Inches(0.95), Inches(2.3), Inches(5.3), Inches(0.45), "讀到的是數字", size=20, bold=True, color=BLUE_DEEP, font="Georgia")
+    add_text(s, Inches(0.95), Inches(3.0), Inches(5.3), Inches(2.8), "analogReadPin(P0)\n回傳 0–1023\n\n數值越大 → 壓力通常越大\n超過閾值 500 → 判定「有人」", size=16, color=BODY)
+    rect(s, Inches(6.8), Inches(1.75), Inches(5.9), Inches(4.6), fill=PANEL, line=LINE)
+    accent(s, Inches(7.1), Inches(2.05))
+    add_text(s, Inches(7.1), Inches(2.3), Inches(5.3), Inches(0.45), "現場怎麼調", size=20, bold=True, color=BLUE_DEEP, font="Georgia")
+    add_text(s, Inches(7.1), Inches(3.0), Inches(5.3), Inches(2.8), "太容易誤觸 → 閾值調高\n不容易觸發 → 閾值調低\n\n本原型預設：500\n最大座位數：8", size=16, color=BODY)
+    footer(s, 7)
+
+    s = prs.slides.add_slide(blank)
+    paint_bg(s)
+    header(s, "2｜實物解釋", "P1 指示燈與按鈕的作用")
     cards = [
-        ("主控", "每輛小巴一台 micro:bit\n統一管理座位狀態與顯示"),
-        ("傳感器", "座位 1–18 各接一路壓力傳感器\n坐下 −1，離開 +1"),
-        ("顯示", "車門側：剩餘座位數\n司機側：人數 + 座位圖（白空紅占）"),
+        ("P1 指示燈", "有人：輸出 1（亮）\n無人：輸出 0（滅）\n\n讓占用狀態除了數字\n也能用燈號看見"),
+        ("按鈕 A", "模擬有人坐下\n剩餘座位 −1\n播坐下提示音"),
+        ("按鈕 B / A+B", "B：模擬離開，座位 +1\nA+B：重置回滿座\n並清空上次狀態"),
     ]
     x = 0.65
     for t, b in cards:
-        rect(s, Inches(x), Inches(2.25), Inches(3.95), Inches(4.1), fill=PANEL, line=LINE)
-        accent(s, Inches(x + 0.25), Inches(2.5))
-        add_text(s, Inches(x + 0.25), Inches(2.75), Inches(3.4), Inches(0.5), t, size=20, bold=True, color=AMBER, font="Georgia")
-        add_text(s, Inches(x + 0.25), Inches(3.5), Inches(3.4), Inches(2.4), b, size=15, color=FOG)
+        rect(s, Inches(x), Inches(1.75), Inches(3.95), Inches(4.6), fill=PANEL, line=LINE)
+        accent(s, Inches(x + 0.25), Inches(2.05))
+        add_text(s, Inches(x + 0.25), Inches(2.3), Inches(3.4), Inches(0.55), t, size=18, bold=True, color=BLUE_DEEP, font="Georgia")
+        add_text(s, Inches(x + 0.25), Inches(3.1), Inches(3.4), Inches(2.8), b, size=15, color=BODY)
         x += 4.15
-    footer(s, 6)
-
-    # ========== 7 原型对比 ==========
-    two_cards(
-        prs.slides.add_slide(blank),
-        7,
-        "二｜方案",
-        "課堂原型怎麼簡化？",
-        "正式版",
-        "• 18 路座位傳感器\n• 雙端專用顯示屏\n• 離開確認約 6 秒\n• 座位圖示總覽",
-        "課堂原型",
-        "• 1 路壓力輸入（P0）\n• 按鈕模擬坐下/離開\n• 點陣顯示剩餘座位\n• P1 指示燈顯示占用\n• pause 200ms 防抖",
-        lead="環境有限，先用精簡原型把核心邏輯做對、講清楚。",
-    )
-
-    # ========== 8 硬件 ==========
-    s = prs.slides.add_slide(blank)
-    paint_bg(s)
-    header(s, "二｜硬體", "接線一覽")
-    rows = [
-        ["接線", "作用"],
-        ["micro:bit", "主控、點陣顯示、蜂鳴提示"],
-        ["P0 ← 壓力傳感器", "類比讀取 0–1023；> 閾值 500 視為有人"],
-        ["P1 → 指示燈", "有人亮、無人滅"],
-        ["按鈕 A", "手動模擬有人坐下"],
-        ["按鈕 B", "手動模擬有人離開"],
-        ["按鈕 A+B", "重置系統回滿座"],
-    ]
-    add_table(s, rows, Inches(0.65), Inches(1.7), Inches(12.0), Inches(5.0), [Inches(3.8), Inches(8.2)])
     footer(s, 8)
 
-    # ========== 9 初始化 左文右图 ==========
+    # ========== 9-10 叠加视觉辅助 ==========
+    s = prs.slides.add_slide(blank)
+    paint_bg(s)
+    header(s, "3｜疊加視覺輔助工具", "Video 建議加什麼字幕／Highlight")
+    add_text(s, Inches(0.65), Inches(1.55), Inches(12), Inches(0.5), "這段不是新功能，而是告訴你影片怎麼疊字幕與重點標示。", size=15, color=BODY)
+    rows = [
+        ["工具", "建議用法"],
+        ["段落字幕", "左下角標：①情景 ②實物 ③編碼 ④演示"],
+        ["名詞 Highlight", "標出 P0、P1、閾值 500、剩餘座位"],
+        ["箭頭／框選", "指向傳感器、指示燈、按鈕、點陣數字"],
+        ["步驟編號", "主循環六步用 1–6 編號疊在畫面"],
+        ["對比字卡", "「一直坐著不會一直 −1」→ 強調邊沿檢測"],
+    ]
+    add_table(s, rows, Inches(0.65), Inches(2.2), Inches(12.0), Inches(4.4), [Inches(3.0), Inches(9.0)])
+    footer(s, 9)
+
+    s = prs.slides.add_slide(blank)
+    paint_bg(s)
+    header(s, "3｜疊加視覺輔助工具", "建議字幕模板（可直接套用）")
+    templates = [
+        ("情景段", "「小巴空位難點算，司機和乘客都在猜。」"),
+        ("實物段", "「P0 讀壓力，P1 顯示有沒有人，按鈕用來演示。」"),
+        ("編碼段", "「用 if 判斷邊沿，用 forever 持續監測。」"),
+        ("演示段", "「上電顯示 8 → 坐下 −1 → 離開 +1 → A+B 重置。」"),
+    ]
+    y = 1.7
+    for t, b in templates:
+        rect(s, Inches(0.65), Inches(y), Inches(12.0), Inches(1.15), fill=PANEL, line=LINE)
+        add_text(s, Inches(0.95), Inches(y + 0.3), Inches(2.2), Inches(0.5), t, size=16, bold=True, color=BLUE_DEEP)
+        add_text(s, Inches(3.3), Inches(y + 0.3), Inches(9.0), Inches(0.55), b, size=16, color=BODY)
+        y += 1.25
+    footer(s, 10)
+
+    # ========== 11-14 编码及解释 ==========
     left_right(
         prs.slides.add_slide(blank),
-        9,
-        "三｜程式 · 初始化",
-        "開機先設定預設值",
+        11,
+        "4｜Micro:bit 編碼及解釋",
+        "初始化（CAP 圖 + 解釋）",
         [
-            "現在有人 = false（預設沒人）",
+            "現在有人 = false",
             "最大座位數 = 8",
             "剩餘座位 = 最大座位數",
             "壓力閾值 = 500",
-            "點陣顯示初始座位數 8",
-            "閾值可依傳感器靈敏度調整",
+            "點陣顯示初始座位數",
+            "技術：變數設定",
         ],
         ASSETS / "code-init-hq.png",
-        lead="上電看到 8，代表系統就緒、座位全空。",
+        lead="CAP 完成品圖在右側；左側解釋開機預設值怎麼設。",
     )
 
-    # ========== 10 按钮 左文右图 ==========
-    left_right(
-        prs.slides.add_slide(blank),
-        10,
-        "三｜程式 · 按鈕調試",
-        "用按鍵代替反覆實坐",
-        [
-            "A：模擬坐下 → 座位 −1，播坐下音",
-            "B：模擬離開 → 座位 +1，播離開音",
-            "A+B：重置滿座，清空「上次有人」",
-            "保護：座位不會 < 0",
-            "保護：座位不會超過最大值",
-            "方便課堂演示與調試",
-        ],
-        ASSETS / "code-buttons-hq.png",
-        lead="演示時不好反覆坐上去，就用按鈕完整走流程。",
-    )
-
-    # ========== 11 主循环概念 ==========
-    s = prs.slides.add_slide(blank)
-    paint_bg(s)
-    header(s, "三｜程式 · 主循環", "核心：邊沿檢測")
-    add_text(
-        s,
-        Inches(0.65),
-        Inches(1.6),
-        Inches(12),
-        Inches(0.7),
-        "不關心「一直有沒有人」，只關心狀態剛發生變化的那一瞬間。",
-        size=16,
-        color=FOG,
-    )
-    rect(s, Inches(0.65), Inches(2.5), Inches(5.9), Inches(3.9), fill=PANEL, line=LINE)
-    add_text(s, Inches(0.95), Inches(2.8), Inches(5.3), Inches(0.5), "如果只看當前壓力？", size=18, bold=True, color=AMBER, font="Georgia")
-    add_text(
-        s,
-        Inches(0.95),
-        Inches(3.5),
-        Inches(5.3),
-        Inches(2.5),
-        "人一直坐著，「現在有人」一直為真，\n座位數會被反覆扣光。\n\n所以不行。",
-        size=16,
-        color=FOG,
-    )
-    rect(s, Inches(6.8), Inches(2.5), Inches(5.9), Inches(3.9), fill=PANEL, line=LINE)
-    add_text(s, Inches(7.1), Inches(2.8), Inches(5.3), Inches(0.5), "正確做法", size=18, bold=True, color=AMBER, font="Georgia")
-    add_text(
-        s,
-        Inches(7.1),
-        Inches(3.5),
-        Inches(5.3),
-        Inches(2.5),
-        "比較「上次有人」與「現在有人」：\n\n• 沒人 → 有人 = 剛坐下 → −1\n• 有人 → 沒人 = 剛離開 → +1",
-        size=16,
-        color=FOG,
-    )
-    footer(s, 11)
-
-    # ========== 12 主循环六步 左文右图 ==========
     left_right(
         prs.slides.add_slide(blank),
         12,
-        "三｜程式 · 主循環",
-        "forever 每輪六步",
+        "4｜Micro:bit 編碼及解釋",
+        "按鈕事件（CAP 圖 + 解釋）",
         [
-            "讀 P0，和閾值比 → 得到「現在有人」",
-            "上升沿：剛坐下 → 座位 −1 + 提示音",
-            "下降沿：剛離開 → 座位 +1 + 提示音",
-            "記住狀態：上次有人 = 現在有人",
-            "P1 指示燈：有人亮、無人滅",
-            "暫停 200ms，減少誤觸發",
+            "A：模擬坐下，座位 −1",
+            "B：模擬離開，座位 +1",
+            "A+B：重置滿座",
+            "有邊界保護，避免 <0 或超上限",
+            "技術：事件處理 + if",
+        ],
+        ASSETS / "code-buttons-hq.png",
+        lead="演示不方便反覆實坐時，用按鈕代替壓力變化。",
+    )
+
+    s = prs.slides.add_slide(blank)
+    paint_bg(s)
+    header(s, "4｜Micro:bit 編碼及解釋", "主循環核心：邊沿檢測")
+    add_text(s, Inches(0.65), Inches(1.55), Inches(12), Inches(0.55), "為什麼不能「有人就一直 −1」？因為人坐著不動也會被扣光。", size=15, color=BODY)
+    rect(s, Inches(0.65), Inches(2.3), Inches(5.9), Inches(4.0), fill=PANEL, line=LINE)
+    add_text(s, Inches(0.95), Inches(2.6), Inches(5.3), Inches(0.5), "上升沿 = 剛坐下", size=18, bold=True, color=BLUE_DEEP, font="Georgia")
+    add_text(s, Inches(0.95), Inches(3.3), Inches(5.3), Inches(2.5), "上次沒人，現在有人\n→ 座位 −1\n→ 播坐下提示音\n\n技術：if + 布林比較", size=16, color=BODY)
+    rect(s, Inches(6.8), Inches(2.3), Inches(5.9), Inches(4.0), fill=PANEL, line=LINE)
+    add_text(s, Inches(7.1), Inches(2.6), Inches(5.3), Inches(0.5), "下降沿 = 剛離開", size=18, bold=True, color=BLUE_DEEP, font="Georgia")
+    add_text(s, Inches(7.1), Inches(3.3), Inches(5.3), Inches(2.5), "上次有人，現在沒人\n→ 座位 +1\n→ 播離開提示音\n\n技術：if + 狀態記憶", size=16, color=BODY)
+    footer(s, 13)
+
+    left_right(
+        prs.slides.add_slide(blank),
+        14,
+        "4｜Micro:bit 編碼及解釋",
+        "forever 主循環（CAP 圖 + 技術）",
+        [
+            "讀 P0，和閾值比",
+            "if 剛坐下 → 座位 −1",
+            "if 剛離開 → 座位 +1",
+            "記住「上次有人」",
+            "寫入 P1 指示燈",
+            "pause 200ms",
+            "技術：Looping + if",
         ],
         ASSETS / "code-loop-hq.png",
-        lead="右邊積木註解 1–6 與左邊步驟一一對應。",
+        lead="右側 CAP 圖對應左側 1–6 步；重點技術是 forever 與 if。",
         as_numbered=True,
     )
 
-    # ========== 13 技术总结 ==========
+    # ========== 15-16 实物演示 ==========
     s = prs.slides.add_slide(blank)
     paint_bg(s)
-    header(s, "三｜程式", "用到哪些編程技術？")
-    rows = [
-        ["技術", "用在哪裡"],
-        ["變數", "現在有人、上次有人、剩餘座位、閾值"],
-        ["if 條件判斷", "邊界保護；邊沿檢測兩個 if"],
-        ["forever 循環", "持續讀傳感器並更新狀態"],
-        ["事件處理", "按鈕 A / B / A+B"],
-        ["類比 / 數位 I/O", "P0 讀壓力；P1 寫指示燈"],
-        ["函式", "坐下提示音()、離開提示音()"],
-    ]
-    add_table(s, rows, Inches(0.65), Inches(1.7), Inches(12.0), Inches(5.0), [Inches(3.5), Inches(8.5)])
-    footer(s, 13)
-
-    # ========== 14 演示 ==========
-    s = prs.slides.add_slide(blank)
-    paint_bg(s)
-    header(s, "四｜演示", "拍影片時這樣操作")
+    header(s, "5｜利用實物演示", "Video 演示操作順序")
+    add_text(s, Inches(0.65), Inches(1.55), Inches(12), Inches(0.45), "這段要真的操作 Micro:bit／傳感器／按鈕，讓觀眾看到結果。", size=15, color=BODY)
     rows = [
         ["步驟", "操作", "預期結果"],
         ["1", "上電", "點陣顯示 8"],
@@ -466,59 +413,29 @@ def build():
         ["4", "看 P1 指示燈", "有人亮、無人滅"],
         ["5", "同時按 A+B", "重置回滿座"],
     ]
-    add_table(s, rows, Inches(0.65), Inches(1.7), Inches(12.0), Inches(4.8), [Inches(1.2), Inches(5.0), Inches(5.8)])
-    footer(s, 14)
-
-    # ========== 15 回顾 ==========
-    s = prs.slides.add_slide(blank)
-    paint_bg(s)
-    header(s, "四｜回顧", "記住這三句話")
-    lines = [
-        ("1", "問題", "小巴空位難點算，司機與乘客都在猜。"),
-        ("2", "方法", "壓力傳感器判斷占用，邊沿檢測才改座位數。"),
-        ("3", "原型", "micro:bit + P0/P1 + 按鈕，把核心邏輯演示清楚。"),
-    ]
-    y = 1.85
-    for num, title, body in lines:
-        rect(s, Inches(0.65), Inches(y), Inches(12.0), Inches(1.4), fill=PANEL, line=LINE)
-        add_text(s, Inches(1.0), Inches(y + 0.35), Inches(0.8), Inches(0.6), num, size=28, bold=True, color=AMBER, font="Georgia")
-        add_text(s, Inches(2.0), Inches(y + 0.25), Inches(2.2), Inches(0.45), title, size=18, bold=True, color=SAND)
-        add_text(s, Inches(4.3), Inches(y + 0.4), Inches(7.8), Inches(0.6), body, size=16, color=FOG)
-        y += 1.6
+    add_table(s, rows, Inches(0.65), Inches(2.15), Inches(12.0), Inches(4.5), [Inches(1.2), Inches(5.0), Inches(5.8)])
     footer(s, 15)
 
-    # ========== 16 结语 ==========
     s = prs.slides.add_slide(blank)
     paint_bg(s)
-    rect(s, Inches(0), Inches(0), Inches(0.18), Inches(7.5), fill=AMBER)
-    header(s, "結語", "SeatBoard：讓剩餘座位看得見")
-    add_text(
-        s,
-        Inches(0.65),
-        Inches(1.8),
-        Inches(12),
-        Inches(1.0),
-        "從痛點出發 → 壓力感知 → 邊沿檢測 → 可演示的 micro:bit 原型。",
-        size=18,
-        color=FOG,
-    )
-    cards = [
-        ("解決什麼", "減少盲猜與點算\n共享同一套座位資訊"),
-        ("怎麼做到", "P0 判斷占用\n邊沿檢測改座位數\n點陣 + P1 即時反饋"),
-        ("下一步", "擴到多座位\n加入離開確認延時\n接上車門/司機雙屏"),
+    header(s, "5｜利用實物演示", "演示收束：三句話講完")
+    lines = [
+        ("情景", "小巴空位難點算，需要即時剩餘座位。"),
+        ("方法", "壓力傳感器 + 邊沿檢測（if / forever）。"),
+        ("演示", "上電 → 坐下/離開 → 燈號變化 → 重置。"),
     ]
-    x = 0.65
-    for t, b in cards:
-        rect(s, Inches(x), Inches(3.1), Inches(3.95), Inches(3.0), fill=PANEL, line=LINE)
-        accent(s, Inches(x + 0.25), Inches(3.35))
-        add_text(s, Inches(x + 0.25), Inches(3.6), Inches(3.4), Inches(0.45), t, size=18, bold=True, color=AMBER, font="Georgia")
-        add_text(s, Inches(x + 0.25), Inches(4.3), Inches(3.4), Inches(1.5), b, size=15, color=FOG)
-        x += 4.15
+    y = 1.8
+    for t, b in lines:
+        rect(s, Inches(0.65), Inches(y), Inches(12.0), Inches(1.4), fill=PANEL, line=LINE)
+        add_text(s, Inches(1.0), Inches(y + 0.4), Inches(2.2), Inches(0.5), t, size=20, bold=True, color=BLUE_DEEP, font="Georgia")
+        add_text(s, Inches(3.5), Inches(y + 0.45), Inches(8.6), Inches(0.55), b, size=18, color=BODY)
+        y += 1.55
     footer(s, 16)
 
     OUT.parent.mkdir(parents=True, exist_ok=True)
     prs.save(OUT)
-    print(f"Wrote {OUT} with {len(prs.slides)} slides")
+    prs.save(OUT_EN)
+    print(f"Wrote {OUT} and {OUT_EN} with {len(prs.slides)} slides")
     return len(prs.slides)
 
 
